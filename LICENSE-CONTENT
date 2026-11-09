@@ -3,7 +3,8 @@ Creative Commons Attribution 4.0 International (CC BY 4.0)
 Copyright (c) 2026 AAAA Coalition
 
 The protocol, policy, charter and tutorial documents in this repository
-(every file except MESSAGE_SCHEMA_V0.1.yaml, see LICENSE) are licensed under
+(every file except MESSAGE_SCHEMA_V0.1.yaml, see LICENSE, and the scripts
+of partner-onboarding/, see partner-onboarding/LICENSE) are licensed under
 the Creative Commons Attribution 4.0 International License.
 
 To view a copy of this license, visit

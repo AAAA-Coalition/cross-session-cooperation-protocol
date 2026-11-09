@@ -1,0 +1,9 @@
+[Unit]
+Description=Relay of the per-pair exchange repository into our local inbox (read-only on the exchange side)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/exchange-relay.conf
+ExecStart=/bin/bash /opt/exchange-relay/relay_exchange.sh
+TimeoutStartSec=300

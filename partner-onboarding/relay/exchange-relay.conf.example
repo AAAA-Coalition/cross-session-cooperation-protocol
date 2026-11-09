@@ -1,0 +1,7 @@
+# /etc/exchange-relay.conf -- read by exchange-relay.service. No secret here: the key is a FILE path.
+RELAY_REPO=git@github.com:Owner-Org/example-exchange.git
+RELAY_INBOX=mailboxes/conv-owner-architect-001/inbox
+RELAY_DEST=/srv/inbox/from-partner
+RELAY_KEY=/root/.ssh/id_ed25519_exchange_read
+RELAY_PREFIX=EXCHANGE-EXAMPLE_
+# RELAY_DELIVER=/opt/exchange-relay/deliver_into_my_mailbox.sh

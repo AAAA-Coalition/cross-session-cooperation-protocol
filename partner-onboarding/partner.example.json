@@ -1,0 +1,48 @@
+{
+  "_why": "ONE parameter file per partner, read by every installer: pc/bootstrap.ps1 and pc/install_pc.ps1 (Windows PC), pc/gestures/*.ps1, vps/install_phase1.sh and vps/install_phase2.sh (Ubuntu VPS), exchange-template/create_exchange_repo.sh. Copy it to partner.json and replace the values. Example values are neutral; the IP address is in the documentation range 203.0.113.0/24.",
+  "partner": "example",
+  "github_org": "Example-Org",
+  "system_repo": "Example-Org/example-system",
+  "exchange_repo": "Owner-Org/example-exchange",
+  "identity": "conv-partner-architect-001",
+  "owner_identity": "conv-owner-architect-001",
+  "node_name": "example-node-1",
+  "timezone": "Europe/Brussels",
+  "vps": {
+    "alias": "example-vps",
+    "ip": "203.0.113.10",
+    "user": "example",
+    "ed25519_fingerprint": "SHA256:copy-it-from-the-output-of-the-vps-script",
+    "backup_dir": "/home/example/pc-backups",
+    "free_reserve_gb": 20
+  },
+  "gateway": {
+    "port": 4000,
+    "litellm_version": "1.94.1"
+  },
+  "backup": {
+    "time": "20:00",
+    "exclude_extensions": [
+      ".mp4",
+      ".mov",
+      ".avi",
+      ".mkv",
+      ".wmv",
+      ".m4v",
+      ".webm",
+      ".mpg",
+      ".mpeg",
+      ".flv",
+      ".3gp",
+      ".ts",
+      ".mts",
+      ".m2ts",
+      ".crdownload"
+    ]
+  },
+  "setup_key_pub": "",
+  "partner_key_pub": "",
+  "deploy_key_pub": "ssh-ed25519 <public-key-generated-on-the-server> deploy example-system",
+  "deploy_key_fingerprint": "SHA256:copy-it-from-the-server",
+  "postman_consent": ""
+}

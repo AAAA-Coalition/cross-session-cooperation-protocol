@@ -1,0 +1,30 @@
+name: guard
+on: [push, pull_request]
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No data files, no secrets, messages, verdicts and setup files only
+        run: |
+          set -e
+          bad=0
+          # 1. Only these paths may exist. Anything else (a database, an export, a document) is refused.
+          while IFS= read -r f; do
+            case "$f" in
+              README.md|.github/workflows/guard.yml|*/.gitkeep) ;;
+              mailboxes/*/inbox/*.md|mailboxes/*/archive/*.md) ;;
+              verdicts/*.json) ;;
+              setup/partner.json|setup/*.ps1|setup/*.py|setup/*.sh|setup/*.md) ;;
+              *) echo "NOT ALLOWED HERE: $f"; bad=1 ;;
+            esac
+          done < <(git ls-files)
+          # 2. No secret-shaped value anywhere.
+          if git grep -nE '(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|[0-9]{8,10}:AA[A-Za-z0-9_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY)' -- . ; then
+            echo "SECRET-SHAPED VALUE FOUND"; bad=1
+          fi
+          # 3. No IPv4 address in what the two sides exchange (setup/partner.json needs the server's address).
+          if git grep -nE '(^|[^0-9.])([0-9]{1,3}\.){3}[0-9]{1,3}([^0-9.]|$)' -- mailboxes verdicts ; then
+            echo "IPv4 ADDRESS IN A MESSAGE OR VERDICT"; bad=1
+          fi
+          exit $bad

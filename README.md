@@ -72,6 +72,7 @@ le protocole, pas seulement dans une charte à côté.
 | **La charte de comportement** | `CLAUDE_BEHAVIOR_CHARTER_V1.1.md` (+ `_EN.md`) | Ce qu'un agent s'engage à faire et ne pas faire dans ce système — le socle du human-in-the-loop |
 | **Les rôles** | `ROLE_DES_BOTS_AAAA_OS_20260904.md` | Qui fait quoi entre les bots et les sessions, et une leçon opérationnelle sur les secrets en historique Git (voir ci-dessous) |
 | **L'accueil, en trois langues** | `PREMIER_MESSAGE_C2C_COLLEGUE_20260905.md` (+ `_SQ.md`, albanais), `COLLEAGUE_ONBOARDING_PROCESS_V1.1.md` (+ `_EN.md`), `TUTORIEL_COLLEGUES_20260905.md` (+ `_EN.md`), `TUTORIEL_DEPLOIEMENT_CANAUX_20260903.md`, `GUIDE_CANAUX_COMMUNICATION.md`, `PILOTER_SA_SESSION_CLAUDE_EN_C2C_20260905.md`, `TUTO_COOPERATION_PARALLELE.md` | Comment une personne novice envoie son premier message et reçoit une réponse |
+| **Le déploiement chez un partenaire** (en anglais) | `partner-onboarding/` | Installer le système en une commande par machine (PC Windows, serveur Ubuntu 24.04) chez une organisation partenaire, et relier les deux organisations par un dépôt d'échange privé par paire — écrit après un premier déploiement raté, le 09/11/2026 |
 
 ### Une règle vaut d'être lue avant les autres : **R10**
 

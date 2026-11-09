@@ -1,0 +1,26 @@
+{
+  "host": "example-vps",
+  "free_reserve_gb": 20,
+  "batch_dir": "%LOCALAPPDATA%\\example-backup\\batches",
+  "profiles": {
+    "documents": {
+      "source": "%USERPROFILE%\\Documents",
+      "manifest": "%LOCALAPPDATA%\\example-backup\\documents-manifest.json",
+      "log": "%LOCALAPPDATA%\\example-backup\\documents.log",
+      "remote": "/home/example/pc-backups/documents"
+    },
+    "downloads": {
+      "source": "%USERPROFILE%\\Downloads",
+      "manifest": "%LOCALAPPDATA%\\example-backup\\downloads-manifest.json",
+      "log": "%LOCALAPPDATA%\\example-backup\\downloads.log",
+      "remote": "/home/example/pc-backups/downloads",
+      "exclude_extensions": [".mp4", ".mov", ".mkv", ".crdownload"]
+    },
+    "claude-conversations": {
+      "source": "~\\.claude\\projects",
+      "manifest": "%LOCALAPPDATA%\\example-backup\\conversations-manifest.json",
+      "log": "%LOCALAPPDATA%\\example-backup\\conversations.log",
+      "remote": "/home/example/pc-backups/claude-conversations"
+    }
+  }
+}
