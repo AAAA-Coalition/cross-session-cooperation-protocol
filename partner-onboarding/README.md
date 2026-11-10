@@ -8,8 +8,9 @@ two organisations through one private repository per pair.*
 It was written after a real first deployment, on 9 November 2026, that went badly: **a whole day,
 two people and two Claude sessions**, most of it spent pasting commands to a person, in the wrong
 window, one at a time. Every script here replays a pitfall paid for that day, so that the next
-deployment does not pay it again. The full account, the 11 measured pitfalls, the access-method
-comparison with its dated sources and the 23 PC pitfalls are in [`docs/GUIDE.md`](docs/GUIDE.md).
+deployment does not pay it again. The guide (v4, after two days) gives the simplest sequence on one screen, the
+access-method comparison with its dated sources, 32 PC pitfalls and 28 server, network, GitHub and
+session pitfalls, each dated with the fix that worked: [`docs/GUIDE.md`](docs/GUIDE.md).
 
 **Who it is for:** an organisation (the *owner*) that runs an AI-assisted system with Claude Code
 and wants to give a copy of the *system* — never the data — to a partner organisation, then
