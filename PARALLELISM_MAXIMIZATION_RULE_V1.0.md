@@ -1,7 +1,7 @@
 # Règle de maximisation du parallélisme — AAAA OS
 
 Version: 1.0
-Status: VALIDATED DECISION (John V, 2026-07-23)
+Status: VALIDATED DECISION (the owner, 2026-07-23)
 
 ## Principe
 

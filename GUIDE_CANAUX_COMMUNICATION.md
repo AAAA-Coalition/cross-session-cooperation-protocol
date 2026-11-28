@@ -55,7 +55,7 @@ seulement le titre.
   13h18:20Z, lisibles immédiatement. La description « lent » était une hypothèse
   non mesurée, et elle était fausse.
 - **Partage vers une adresse hors Google** : oui. `share_file` vers une adresse
-  Hotmail en rôle `reader`, vérifié par relecture des permissions. Une session
+  externe (hors Google) en rôle `reader`, vérifié par relecture des permissions. Une session
   peut donc ouvrir l'accès à un collègue **sans action de John**.
 
 **Les limites du connecteur, et comment les contourner :**
