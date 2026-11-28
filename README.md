@@ -322,6 +322,32 @@ witness to turn red. Measured on 28/11/2026: 23/23 as expected (Windows, Python
 (`LICENSE-CONTENT`).
 <!-- /aaaa-os:bloc outils-c2c -->
 
+<!-- aaaa-os:bloc tutoriels-partenaires-public -->
+## Tutorials for partners (28 November 2026)
+
+Start with [`docs/README_START_HERE.md`](partner-onboarding/docs/README_START_HERE.md): it lists every tutorial in
+reading order. The same files are in the private partner kit and under `setup/` in each partner's exchange repository.
+
+| Tutorial | Subject |
+|---|---|
+| [`TUTORIAL_EXCHANGE_REPOSITORY.md`](partner-onboarding/docs/tutorials/TUTORIAL_EXCHANGE_REPOSITORY.md) | messages, verdicts and the guard of the exchange repository |
+| [`TUTORIAL_FREE_LLM_GATEWAY.md`](partner-onboarding/docs/tutorials/TUTORIAL_FREE_LLM_GATEWAY.md) | one gateway, free models first, daily buckets, hard cap on paid models, daily model choice |
+| [`TUTORIAL_LOAD_SHARING.md`](partner-onboarding/docs/tutorials/TUTORIAL_LOAD_SHARING.md) | load between two servers, lending computing power |
+| [`TUTORIAL_SERVER_AUTONOMY_AND_ALERTS.md`](partner-onboarding/docs/tutorials/TUTORIAL_SERVER_AUTONOMY_AND_ALERTS.md) | two layers of self-repair, alerts without flooding |
+| [`TUTORIAL_AGENT_MEMORY.md`](partner-onboarding/docs/tutorials/TUTORIAL_AGENT_MEMORY.md) | pinned agent memory and a recall test |
+| [`TUTORIAL_WRITER_CRITIC_LOOP.md`](partner-onboarding/docs/tutorials/TUTORIAL_WRITER_CRITIC_LOOP.md) | night drafting loop, rotation, cost caps, six-weakness gate |
+| [`TUTORIAL_DECISIONS_AND_CALL_RANKING.md`](partner-onboarding/docs/tutorials/TUTORIAL_DECISIONS_AND_CALL_RANKING.md) | decision cards, one ranking of calls, outreach in Bcc |
+| [`TUTORIAL_PUBLISHING_SAFELY.md`](partner-onboarding/docs/tutorials/TUTORIAL_PUBLISHING_SAFELY.md) | publishing without leaking names, paths or secrets |
+
+Prior art each tutorial builds on: LiteLLM
+[fallbacks](https://docs.litellm.ai/docs/proxy/reliability) and
+[routing](https://docs.litellm.ai/docs/routing), systemd
+[restart policies](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html),
+Prometheus Alertmanager [grouping and inhibition](https://prometheus.io/docs/alerting/latest/alertmanager/),
+and [gitleaks](https://github.com/gitleaks/gitleaks). What the tutorials add is how we combine them,
+with the figures we measured.
+<!-- /aaaa-os:bloc tutoriels-partenaires-public -->
+
 ## Licence
 
 Deux licences, même logique que le premier lot publié de ce projet :
