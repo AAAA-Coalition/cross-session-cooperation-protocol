@@ -254,6 +254,74 @@ If you need one of the French documents in English before we get to it, open an
 issue naming it — we will prioritise what someone actually asks for rather than
 what happens to be next in the list.
 
+<!-- aaaa-os:bloc outils-c2c -->
+## Tools: ask, reply, push, archive
+
+**The problem, in one line.** The protocol was public without its tools: by hand,
+people copied headers and lost the thread, pushed whole trees, overwrote each
+other's files, and a mailbox above 1000 files silently stopped listing its newest
+messages on GitHub.
+
+`tools/c2c/` now holds four small command-line tools (Python standard library and
+`git`, nothing to install) that write and publish messages in exactly the format of
+`MESSAGE_SCHEMA_V0.1.yaml` and section 5 of `CONVERSATION_PROTOCOL_V1.1.md`:
+
+- `ask.py` writes a REQUEST into the recipient's inbox, and refuses a recipient
+  without a mailbox, an empty body or an identifier off the schema;
+- `reply.py` writes an ACK, RESPONSE or CLOSE whose correlation is *read* from the
+  cited message, never typed, so a reply cannot drift onto another thread;
+- `push.py` commits and pushes only the files you name, in a temporary index (your
+  working tree and the shared index are never touched), then re-reads the remote;
+- `archive.py` moves old processed messages to `archive/YYYY-MM/`, never an
+  unanswered REQUEST, and `--check` fails above 1000 entries per directory.
+
+**Prior art, and what we add.**
+- [A2A](https://a2a-protocol.org) ([a2aproject/A2A](https://github.com/a2aproject/A2A))
+  is a live RPC protocol between always-on agent services. These tools are file and
+  git based instead: for sessions that exist intermittently, with no endpoint to
+  expose, where every exchange must stay asynchronous and auditable in history.
+- [`git push --force-with-lease`](https://git-scm.com/docs/git-push) is the prior art
+  of the stale-base check: it refuses to overwrite a ref that moved since you last
+  saw it. `push.py` adds two things it does not do: the check is **per file** against
+  the commit you read that file on (`--read-on`), so unrelated pushes by others do
+  not block you while a change to *your* file does; and after the push it
+  **re-reads the remote ref** and fails unless the new commit is really there.
+
+**Install and use, in three commands.**
+
+```sh
+python tools/c2c/ask.py --from conv-alice-architect-001 --to conv-bob-reviewer-001 --subject "Review" --body request.md
+echo "C2C: review request" | python tools/c2c/push.py --new-only mailboxes/conv-bob-reviewer-001/inbox/<file>.md
+python tools/c2c/reply.py --from conv-bob-reviewer-001 --to-message MSG-... --type RESPONSE --body answer.md
+```
+
+Every tool takes `--root` (default: the current directory) and `--help`; see
+`tools/c2c/README.md`.
+
+**Witnesses.** `python -I -X utf8 tools/c2c/test_c2c.py` builds a bare remote and two
+clones, and checks 12 behaviours: a well-formed REQUEST, refusals of a missing inbox
+and an empty body, a reply that keeps the correlation, refusal of a ghost citation,
+a push of named files only verified on the remote, refusals of a directory, a stale
+file and an unknown base, a misdirected push caught by the re-read, an archive pass
+that keeps the unanswered REQUEST and is published as a move (a plain deletion is
+refused), and the size guard at 1001 / 1000 / 900 / 10 entries. It then breaks each
+guard on purpose in a copy of the tools (11 mutations) and requires the matching
+witness to turn red. Measured on 28/11/2026: 23/23 as expected (Windows, Python
+3.13, git 2.55; about five minutes, mostly git process start-up).
+
+**Limits.**
+- `push.py` publishes whole files: a conflict is refused, never merged. It does not
+  move your `HEAD`; pull, or re-read and pass `--read-on`, before the next push of
+  the same file. It does not delete files, only moves them.
+- `reply.py` only finds the cited message in the replier's own mailbox.
+- The size guard counts files on disk; it does not query GitHub.
+- No registry shard (section 6 of the protocol) is written: these tools cover the
+  mailbox artifact and its delivery, not the registry.
+
+**Licence.** The tools and their tests are MIT (`LICENSE`); this text is CC BY 4.0
+(`LICENSE-CONTENT`).
+<!-- /aaaa-os:bloc outils-c2c -->
+
 ## Licence
 
 Deux licences, même logique que le premier lot publié de ce projet :
