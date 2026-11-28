@@ -10,7 +10,7 @@ Free offers change often. Every figure below was measured on our servers in Nove
 ## 1. One gateway
 
 Every tool and agent calls one OpenAI-compatible [LiteLLM](https://docs.litellm.ai/docs/simple_proxy)
-proxy on its own machine, listening on `127.0.0.1:4000` (or the private network only, never the
+proxy on its own machine, listening on `localhost:4000` (or the private network only, never the
 Internet). Tools ask for a **usage name** (`free-chat`, `free-batch`, `writer`), never for a provider.
 The configuration holds no key: it reads `os.environ/NAME`, and the keys sit in a file readable by
 root only (mode 600), loaded by the service.
