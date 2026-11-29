@@ -1,6 +1,6 @@
 # Tutorial: a pinned memory for your agents, and a test that proves they recall it
 
-Version 1, 28 November 2026. For anyone who runs an AI session (for example Claude Code) over weeks.
+Version 2, 29 November 2026 (section 2 completed; version 1: 28 November). For anyone who runs an AI session (for example Claude Code) over weeks.
 
 ## The problem
 
@@ -26,6 +26,20 @@ A second hook adds, to each message, the 3 notes closest to it (at most 1,000 ch
   removed and words cut to 6-letter stems;
 - optionally a semantic search on a server (2-second timeout, falls back to keywords), merged with the
   keyword results by reciprocal rank fusion.
+
+What made the semantic part reliable (29 November 2026):
+
+- compute the query vector **inside the search process** (we use `fastembed` with
+  `nomic-embed-text-v1.5`: 40 to 60 ms per query), not through a shared model server: our shared
+  Ollama queue (one request at a time) put each query 3 to 7 seconds behind a large model;
+- index **one document at a time**: a batch of 16 took 22 GB of memory and stopped the whole server;
+- run the indexer as its own systemd unit with a memory limit (`MemoryMax=4G`, `Nice=10`), never as a
+  child of an ssh session;
+- the client hook never waits more than 2 seconds; if the semantic side fails repeatedly, a circuit
+  breaker skips it for 60 seconds and keywords answer alone.
+
+Measured on our 42-case bench: keywords 24/42, semantic 26/42, both merged 29/42, pinned core plus
+both 39/42, silence 5/5, semantic 95th percentile 0.47 s.
 
 ## 3. A recall bench: measure before you switch anything on
 

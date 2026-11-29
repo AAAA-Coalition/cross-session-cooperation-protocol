@@ -59,6 +59,25 @@ matrix; contact details stay in a private file.
   the coordinator in copy of each batch, each batch archived in the Sent folder, never twice to the
   same address, a dry run first, then one real test to the coordinator alone.
 
+## Adding a success-rate estimate to the ranking (29/11/2026)
+
+The score of a call can include its likely success rate, but only as a **range**, never as one number.
+`ops/taux_succes/` reads public data only:
+
+- the Funding & Tenders search API: per-topic counts of proposals submitted and above threshold;
+- CORDIS: projects funded per topic;
+- published statistics from the Commission, EACEA and national agencies.
+
+It compares each open call with the 12 most similar past topics and writes `low / central / high`, a
+confidence level and the neighbours used.
+
+Measured on 2022-2025 Horizon topics, predicting each year from the years before:
+- the average error is about 10 percentage points;
+- the range contains the true rate about 4 times out of 5.
+
+Use the range to compare calls, not to promise an outcome. Keep your own adjustments (consortium
+quality, coordinator track record) separate and named. See `ops/taux_succes/README.md`.
+
 ## See also
 
 - `AGENT_RELIABILITY_RULES.md`, rule 3: check whether the person already decided before asking.

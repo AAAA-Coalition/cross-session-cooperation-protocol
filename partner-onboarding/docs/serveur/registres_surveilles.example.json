@@ -1,0 +1,8 @@
+[
+ {
+  "chemin": "/home/ADMIN/work/PROMISES.md",
+  "age_max_h": 48,
+  "responsable": "server AI session",
+  "raison": "the session updates its promise list at every round (08:00 and 17:00); two days without a change means the rounds stopped"
+ }
+]

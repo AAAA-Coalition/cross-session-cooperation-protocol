@@ -323,7 +323,7 @@ witness to turn red. Measured on 28/11/2026: 23/23 as expected (Windows, Python
 <!-- /aaaa-os:bloc outils-c2c -->
 
 <!-- aaaa-os:bloc tutoriels-partenaires-public -->
-## Tutorials for partners (28 November 2026)
+## Tutorials for partners (28 and 29 November 2026)
 
 Start with [`docs/README_START_HERE.md`](partner-onboarding/docs/README_START_HERE.md): it lists every tutorial in
 reading order. The same files are in the private partner kit and under `setup/` in each partner's exchange repository.
@@ -338,6 +338,11 @@ reading order. The same files are in the private partner kit and under `setup/` 
 | [`TUTORIAL_WRITER_CRITIC_LOOP.md`](partner-onboarding/docs/tutorials/TUTORIAL_WRITER_CRITIC_LOOP.md) | night drafting loop, rotation, cost caps, six-weakness gate |
 | [`TUTORIAL_DECISIONS_AND_CALL_RANKING.md`](partner-onboarding/docs/tutorials/TUTORIAL_DECISIONS_AND_CALL_RANKING.md) | decision cards, one ranking of calls, outreach in Bcc |
 | [`TUTORIAL_PUBLISHING_SAFELY.md`](partner-onboarding/docs/tutorials/TUTORIAL_PUBLISHING_SAFELY.md) | publishing without leaking names, paths or secrets |
+| [`TUTORIAL_PC_SSH_AND_BACKUPS.md`](partner-onboarding/docs/tutorials/TUTORIAL_PC_SSH_AND_BACKUPS.md) | ssh from a Windows PC: 25-second timeout, stop when the inventory fails, Git's ssh |
+| [`TUTORIAL_WEEKLY_RELIABILITY_REVIEW.md`](partner-onboarding/docs/tutorials/TUTORIAL_WEEKLY_RELIABILITY_REVIEW.md) | the weekly review asked by a server timer, register freshness, installer and the kit's timer list |
+| [`TUTORIAL_HONEST_PROBES.md`](partner-onboarding/docs/tutorials/TUTORIAL_HONEST_PROBES.md) | NOT MEASURED instead of a false green, minimum sizes, exit codes, witnesses |
+| [`TUTORIAL_WINDOWS_SCHEDULED_TASKS.md`](partner-onboarding/docs/tutorials/TUTORIAL_WINDOWS_SCHEDULED_TASKS.md) | .cmd in CRLF and ASCII, stdin closed for ssh and scp, cleaning up only your own processes |
+| [`TUTORIAL_SERVER_SECRETS_HYGIENE.md`](partner-onboarding/docs/tutorials/TUTORIAL_SERVER_SECRETS_HYGIENE.md) | no shell tracing around secrets, logs 640, key files 600, public pages under a small account |
 
 Prior art each tutorial builds on: LiteLLM
 [fallbacks](https://docs.litellm.ai/docs/proxy/reliability) and
@@ -346,6 +351,8 @@ Prior art each tutorial builds on: LiteLLM
 Prometheus Alertmanager [grouping and inhibition](https://prometheus.io/docs/alerting/latest/alertmanager/),
 and [gitleaks](https://github.com/gitleaks/gitleaks). What the tutorials add is how we combine them,
 with the figures we measured.
+
+Added on 29 November 2026: tutorials 10 to 14 and `serveur/installer_revue_fiabilite_partenaire.sh`, which puts the weekly reliability review on two systemd timers. Further prior art: blameless, dated follow-up from [Postmortem Culture](https://sre.google/sre-book/postmortem-culture/), systemd [sandboxing](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html), and .NET [RedirectStandardInput](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo.redirectstandardinput).
 <!-- /aaaa-os:bloc tutoriels-partenaires-public -->
 
 ## Licence

@@ -68,6 +68,8 @@ and new messages became invisible.
   than 24 hours, then older messages in steps of 7, 5 and 3 days;
 - a request still waiting for an answer is never archived;
 - a mailbox that cannot be read is "unknown", never "all clear".
+- archive on a timer, not by hand: on 29 November 2026 a view that lists all mailboxes took about
+  20 minutes because nearly 30,000 old message files had never been archived.
 
 ## See also
 

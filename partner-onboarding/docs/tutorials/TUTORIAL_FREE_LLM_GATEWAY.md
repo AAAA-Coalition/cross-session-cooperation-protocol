@@ -1,6 +1,6 @@
 # Tutorial: one AI gateway, free models first, paid last
 
-Version 1, 28 November 2026. Builds on the note *INFO - FREE LLM PROVIDERS FOR PARTNERS* (sent by
+Version 2, 29 November 2026 (section 7 added; version 1: 28 November). Builds on the note *INFO - FREE LLM PROVIDERS FOR PARTNERS* (sent by
 e-mail on 28 November 2026), which lists the free providers and gives a minimal configuration. This
 tutorial adds what we learned running it every day on two servers: quotas per use, a fallback that
 does not depend on one provider, a hard spending cap, and a daily choice of models.
@@ -74,7 +74,31 @@ Once a day per server, a short script:
 At most one reorder per day. Any other difference between the running configuration and your
 repository is a drift, and an alarm.
 
-## 7. Checks that tell you it works
+A deployment that was **not really measured** (the answer came from a fallback, the spending cap
+rewrote the call, or the gateway refused it) is marked NOT MEASURED and keeps yesterday's score. It is
+never scored as a success, and never as a zero. After a provider answers "429, quota reached", the
+script stops calling it for the day and reads the quota from that answer.
+
+## 7. What we learned on 28 and 29 November 2026
+
+- **A daily cap in front of the monthly one.** A paid name also has a daily budget. Past it, the call
+  goes first to the `<name>-outside` chain (other free providers), and only then to the local model.
+  The daily cap counts only what the paid provider really bills, not the free calls that went through
+  the same name.
+- **Say when paid is unavailable.** The night drafting loop reads the paid account balance before it
+  starts; if the balance cannot cover one run (we use 0.50 USD), its report says "PAID UNAVAILABLE"
+  instead of silently producing free-model drafts. On one night every paid call got HTTP 402 (account
+  empty) and the free fallback answered everything, unnoticed, while small probes still passed.
+- **Probes have their own small bucket**, and call each name at most once an hour, so they never eat
+  the quota of real work.
+- **Providers that gave a free key without a card in November 2026:** Google Gemini (AI Studio),
+  Z.ai (GLM-4.7-Flash, slow, for batch work), Cloudflare Workers AI (token plus account id), Cohere
+  (trial key, 1,000 calls a month, not for production). Dead ends that day: Groq (sign-in failed),
+  NVIDIA NIM (SMS check never arrived), Scaleway and Cerebras (card required), Mistral (no free API),
+  Alibaba Model Studio (card or phone), Moonshot (paid top-up). A free Hugging Face token answers
+  only if the account has credits. Check again before relying on any of these.
+
+## 8. Checks that tell you it works
 
 - The gateway answers on each usage name (a one-token request per name, every few minutes).
 - Bucket counters and the provider headers agree.
