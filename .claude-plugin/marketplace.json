@@ -1,0 +1,18 @@
+{
+  "name": "aaaa-coalition-cooperation",
+  "owner": {
+    "name": "AAAA Coalition",
+    "url": "https://github.com/AAAA-Coalition"
+  },
+  "metadata": {
+    "description": "Skills for AI sessions that work as a team across sessions, machines and vendors: cooperation etiquette and evidence before claims."
+  },
+  "plugins": [
+    {
+      "name": "agent-teamwork",
+      "source": "./plugins/agent-teamwork",
+      "description": "Cooperation and evidence skills for long-lived AI sessions that share mailboxes, repositories and a human owner. Each skill comes from a dated, measured failure.",
+      "category": "productivity"
+    }
+  ]
+}

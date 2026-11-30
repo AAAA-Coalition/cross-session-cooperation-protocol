@@ -1,0 +1,13 @@
+{
+  "name": "agent-teamwork",
+  "displayName": "Agent teamwork",
+  "version": "0.1.0",
+  "description": "Cooperation and evidence skills for long-lived AI sessions that work as a team: check before you announce, say what your request preempts, help when idle, prove a control can fail. Transport-agnostic: works with Claude Code cross-session messaging, agent teams, MCP Agent Mail, A2A or a git mailbox.",
+  "author": {
+    "name": "AAAA Coalition",
+    "url": "https://github.com/AAAA-Coalition"
+  },
+  "repository": "https://github.com/AAAA-Coalition/cross-session-cooperation-protocol",
+  "license": "MIT",
+  "keywords": ["multi-agent", "cross-session", "cooperation", "handoff", "mailbox", "verification", "reliability"]
+}
