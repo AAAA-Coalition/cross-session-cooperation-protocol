@@ -56,6 +56,29 @@ For that, the same team maintains a separate
 (a guard that speaks at the gesture, and a test that proves it speaks on the real failure
 and stays silent on a normal case). This plugin does not copy it.
 
+## See also
+
+Single-session discipline:
+
+- [obra/superpowers](https://github.com/obra/superpowers): tests, plans, debugging and
+  subagents for one session. agent-teamwork covers what happens between sessions.
+
+Transport layers (they carry the messages; these skills describe the conduct on top):
+
+- [Claude Code cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging)
+- [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams) (experimental)
+- [MCP Agent Mail](https://github.com/Dicklesworthstone/mcp_agent_mail_rust) (Rust version;
+  the [Python version](https://github.com/Dicklesworthstone/mcp_agent_mail) is the original)
+- [A2A protocol](https://a2a-protocol.org/latest/) (Linux Foundation)
+
+Neighbouring "verify, don't trust" skills, aimed at code and deployments:
+
+- [pbezant/coordinate-skill](https://github.com/pbezant/coordinate-skill)
+- [alexbroderickforster/agent-coordinator](https://github.com/alexbroderickforster/agent-coordinator)
+
+Failure vocabulary: [Why Do Multi-Agent LLM Systems Fail? (MAST)](https://arxiv.org/abs/2503.13657),
+arXiv 2503.13657.
+
 ## Install
 
 ```
