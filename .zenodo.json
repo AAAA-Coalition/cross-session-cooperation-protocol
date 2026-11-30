@@ -1,0 +1,36 @@
+{
+  "title": "Cross-Session Cooperation Protocol: durable, auditable cooperation between AI agent sessions and human operators",
+  "upload_type": "software",
+  "description": "<p>An open, Git-native protocol for durable, auditable cooperation between AI agent sessions and human operators. Traceable REQUEST/ACK/RESPONSE/CLOSE mailboxes, multilingual onboarding, close to 2,000 real messages behind it. Complements A2A, AAMP and MCP rather than replacing them. Code and structured artefacts under the MIT License; prose documents under CC BY 4.0 (see LICENSE and LICENSE-CONTENT).</p><p>Source: <a href=\"https://github.com/AAAA-Coalition/cross-session-cooperation-protocol\">https://github.com/AAAA-Coalition/cross-session-cooperation-protocol</a></p>",
+  "creators": [
+    {
+      "name": "AAAA Coalition"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "a2a",
+    "agent-communication",
+    "agent-interoperability",
+    "ai-cooperation",
+    "cross-session",
+    "erasmus",
+    "horizon-europe",
+    "human-in-the-loop",
+    "internationalisation",
+    "mcp",
+    "multi-agent",
+    "onboarding",
+    "open-protocol"
+  ],
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AAAA-Coalition/cross-session-cooperation-protocol",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}
