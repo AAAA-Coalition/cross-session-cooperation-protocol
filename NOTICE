@@ -1,0 +1,13 @@
+cross-session-cooperation-protocol
+Copyright (c) 2026 AAAA Coalition
+
+This repository carries two licences.
+
+- LICENSE (MIT) covers MESSAGE_SCHEMA_V0.1.yaml, the one structured/reusable
+  artifact in this repository, and the tools with their tests.
+- LICENSE-CONTENT (CC BY 4.0) covers the protocol, policy, charter and
+  tutorial documents.
+- partner-onboarding/LICENSE covers the scripts of partner-onboarding/.
+
+The scope note above used to sit at the end of LICENSE. It was moved here so
+that LICENSE holds the unmodified MIT text and is detected as MIT.
