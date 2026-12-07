@@ -9,5 +9,16 @@
   },
   "repository": "https://github.com/AAAA-Coalition/cross-session-cooperation-protocol",
   "license": "MIT",
-  "keywords": ["multi-agent", "cross-session", "cooperation", "handoff", "mailbox", "verification", "reliability"]
+  "keywords": [
+    "multi-agent",
+    "cross-session",
+    "cooperation",
+    "handoff",
+    "mailbox",
+    "verification",
+    "reliability"
+  ],
+  "homepage": "https://github.com/AAAA-Coalition/cross-session-cooperation-protocol",
+  "supportUrl": "https://github.com/AAAA-Coalition/cross-session-cooperation-protocol/issues",
+  "privacyPolicyUrl": "https://github.com/AAAA-Coalition/cross-session-cooperation-protocol/blob/main/plugins/agent-teamwork/PRIVACY.md"
 }
