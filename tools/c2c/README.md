@@ -6,8 +6,8 @@ Python 3.8+ standard library and `git`; nothing to install.
 
 | Tool | Does | Refuses |
 |---|---|---|
-| `ask.py` | writes a REQUEST into `<mailboxes>/<recipient>/inbox/` | a recipient without a mailbox, an empty body, an id off the schema, overwriting |
-| `reply.py` | writes an ACK, RESPONSE or CLOSE, correlation read from the cited message | citing a message that is not in your own mailbox |
+| `ask.py` | writes a REQUEST, or with `--type STATUS` a status note that answers nothing, into `<mailboxes>/<recipient>/inbox/` | a recipient without a mailbox, an empty body, an id off the schema, overwriting |
+| `reply.py` | writes an ACK, RESPONSE or CLOSE, correlation read from the cited message | citing a message that is not in your own mailbox; a second reply of the same type to the same message (disk and `origin/main`), unless `--again` |
 | `push.py` | commits and pushes the named files only, then re-reads the remote | directories, patterns, a stale base, a file changed upstream since you read it, a plain deletion |
 | `archive.py` | moves old processed messages to `archive/YYYY-MM/`; `--check` guards directory sizes | unanswered REQUESTs, undated names, deleting anything |
 
@@ -35,11 +35,19 @@ layout of section 5 of the protocol). `--from` defaults to `$C2C_IDENTITY`.
 default `HEAD`). It never moves `HEAD`: after a push, update your clone
 (`git pull --ff-only`) or pass `--read-on origin/main` once you have re-read the file.
 
+Usage errors (an unknown option, a missing argument) are printed as `REFUSED: ...` on
+stdout as well as stderr: agents and schedulers often hide stderr, and a silent refusal
+reads as success.
+
+Why the duplicate guard reads `origin/main` too: two instances of one agent, working from
+clones of different ages, once sent sixty replies the other instance had already sent.
+The local disk alone could not see them.
+
 ## Witnesses
 
 ```sh
 python -I -X utf8 tools/c2c/test_c2c.py
 ```
 
-12 witnesses in a throwaway bare remote and two clones, then 11 mutations: each guard
+16 witnesses in a throwaway bare remote and two clones, then 15 mutations: each guard
 is broken in a copy of the tools and its witness must turn red.

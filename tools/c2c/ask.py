@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ask.py -- write a REQUEST into another session's inbox.
+"""ask.py -- write a REQUEST (or a STATUS) into another session's inbox.
 
 The message follows MESSAGE_SCHEMA_V0.1.yaml and the file naming of
 CONVERSATION_PROTOCOL_V1.1.md section 5:
@@ -10,6 +10,13 @@ Guarantees: the recipient mailbox must already exist (a message dropped
 outside a real inbox is read by nobody); identities and the correlation
 must match the schema patterns; an existing file is never overwritten;
 the written file is read back and its fields checked.
+
+--type STATUS writes a status note that answers nothing (responds_to stays
+null). An ACK, RESPONSE or CLOSE to an existing message goes through
+reply.py, which inherits the correlation instead of creating one.
+
+A usage error is printed as "REFUSED: ..." on stdout as well as stderr:
+agents and schedulers often hide stderr, and a silent refusal reads as success.
 
 Writing is not sending: the message is delivered only once its file is on
 the shared branch. Use push.py to publish it.
@@ -28,6 +35,17 @@ import sys
 ID_RE = re.compile(r"^conv-[a-z0-9-]+$")
 CORR_RE = re.compile(r"^CORR-[0-9]{4,}$")
 PRIORITIES = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
+TYPES = ("REQUEST", "STATUS")
+
+
+class Parser(argparse.ArgumentParser):
+    """Usage errors go to stdout too: stderr is often hidden by the caller."""
+
+    def error(self, message):
+        text = "REFUSED: %s" % message
+        print(text)
+        print(text, file=sys.stderr)
+        sys.exit(2)
 
 
 def front_matter(text: str) -> dict:
@@ -104,13 +122,16 @@ def read_body(arg):
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(
-        description="Write a C2C REQUEST into the recipient's inbox (does not push).")
+    ap = Parser(
+        description="Write a C2C REQUEST or STATUS into the recipient's inbox (does not push).",
+        epilog="ACK, RESPONSE or CLOSE to a message: use reply.py")
     ap.add_argument("--root", default=".", help="repository root (default: current directory)")
     ap.add_argument("--mailboxes", default="mailboxes",
                     help="mailboxes directory, relative to --root (default: mailboxes)")
     ap.add_argument("--from", dest="sender", default=os.environ.get("C2C_IDENTITY"),
                     help="sender conversation id (default: $C2C_IDENTITY)")
+    ap.add_argument("--type", default="REQUEST", choices=TYPES,
+                    help="REQUEST (default) or STATUS, a note that answers nothing")
     ap.add_argument("--to", dest="recipient", required=True, help="recipient conversation id")
     ap.add_argument("--subject", required=True)
     ap.add_argument("--body", required=True, help="body file, or - for stdin")
@@ -148,12 +169,12 @@ def main(argv=None) -> int:
             print("REFUSED: correlation must match ^CORR-[0-9]{4,}$", file=sys.stderr)
             return 3
         corr = a.correlation
-    name = file_name(now, "REQUEST", mid, a.sender, a.recipient)
+    name = file_name(now, a.type, mid, a.sender, a.recipient)
     target = os.path.join(inbox, name)
     if os.path.exists(target):
         print("REFUSED: %s already exists" % name, file=sys.stderr)
         return 3
-    text = build("REQUEST", "SENT", mid, corr, now, a.sender, a.recipient, a.project,
+    text = build(a.type, "SENT", mid, corr, now, a.sender, a.recipient, a.project,
                  a.priority, a.subject, a.mailboxes.replace("\\", "/").strip("/"),
                  actions=a.action) + body
     with io.open(target, "x", encoding="utf-8", newline="\n") as fh:
@@ -165,7 +186,7 @@ def main(argv=None) -> int:
     for key, want in (("message_id", mid), ("correlation_id", corr),
                       ("sender_conversation_id", a.sender),
                       ("recipient_conversation_id", a.recipient),
-                      ("message_type", "REQUEST")):
+                      ("message_type", a.type)):
         if got.get(key) != want:
             print("MISMATCH: %s read back %r, expected %r" % (key, got.get(key), want),
                   file=sys.stderr)

@@ -25,7 +25,7 @@ BOB = "conv-bob-reviewer-001"
 REQUIRED = ["message_id", "correlation_id", "timestamp_utc", "sender_conversation_id",
             "recipient_conversation_id", "project_id", "message_type", "status", "priority",
             "subject", "source_files", "human_validation_required", "expected_response_path"]
-NAME_RE = re.compile(r"^\d{8}T\d{6}Z_(REQUEST|ACK|RESPONSE|CLOSE)_(MSG-[0-9]{4,})_"
+NAME_RE = re.compile(r"^\d{8}T\d{6}Z_(REQUEST|STATUS|ACK|RESPONSE|CLOSE)_(MSG-[0-9]{4,})_"
                      r"(conv-[a-z0-9-]+)_to_(conv-[a-z0-9-]+)\.md$")
 
 
@@ -159,6 +159,54 @@ def w_reply_refuses_ghost(tools, w):
     return code == 3
 
 
+def w_ask_status(tools, w):
+    code, out, _ = tool(tools, "ask.py", ["--from", ALICE, "--to", BOB, "--type", "STATUS",
+                                          "--subject", "State", "--body", "-"], w.a, "All green.")
+    if code:
+        return False
+    rel = out.strip()
+    m = NAME_RE.match(os.path.basename(rel))
+    f = fields(os.path.join(w.a, rel))
+    return bool(m and m.group(1) == "STATUS" and f["message_type"] == "STATUS"
+                and f["responds_to_message_id"] == "null")
+
+
+def w_usage_error_on_stdout(tools, w):
+    code, out, _ = tool(tools, "ask.py", ["--bogus-option"], w.a)
+    code2, out2, _ = tool(tools, "reply.py", ["--bogus-option"], w.a)
+    return code == 2 and "REFUSED:" in out and code2 == 2 and "REFUSED:" in out2
+
+
+def reply(tools, repo, mid, extra=()):
+    return tool(tools, "reply.py", ["--from", BOB, "--to-message", mid, "--type", "RESPONSE",
+                                    "--body", "-"] + list(extra), repo, "Done.")
+
+
+def w_reply_refuses_duplicate(tools, w):
+    _, rel, _ = ask(tools, w.a)
+    mid = fields(os.path.join(w.a, rel))["message_id"]
+    first = reply(tools, w.a, mid)[0]
+    code, out, _ = reply(tools, w.a, mid)
+    again = reply(tools, w.a, mid, ["--again"])[0]
+    return first == 0 and code == 3 and "REFUSED:" in out and again == 0
+
+
+def w_reply_duplicate_seen_on_origin(tools, w):
+    # clone a: request published; clone b: same request. a answers and publishes;
+    # b only fetches (its disk lacks the answer) and must still be refused.
+    _, rel, _ = ask(tools, w.a)
+    mid = fields(os.path.join(w.a, rel))["message_id"]
+    if tool(tools, "push.py", ["--new-only", rel], w.a, "C2C: request\n")[0]:
+        return False
+    w.sync(w.b)
+    code1, rel2, _ = reply(tools, w.a, mid)
+    if code1 or tool(tools, "push.py", ["--new-only", rel2.strip()], w.a, "C2C: reply\n")[0]:
+        return False
+    sh(w.b, "git", "fetch", "-q")
+    code, out, _ = reply(tools, w.b, mid)
+    return code == 3 and "origin/main" in out
+
+
 def w_push_named_only_and_verified(tools, w):
     _, rel, _ = ask(tools, w.a)
     write(os.path.join(w.a, "notes.txt"), "unnamed work in progress\n")
@@ -277,6 +325,8 @@ def w_size_guard_trips(tools, w):
 WITNESSES = [
     w_ask_well_formed, w_ask_refuses_missing_inbox, w_ask_refuses_empty_body,
     w_reply_keeps_correlation, w_reply_refuses_ghost,
+    w_ask_status, w_usage_error_on_stdout, w_reply_refuses_duplicate,
+    w_reply_duplicate_seen_on_origin,
     w_push_named_only_and_verified, w_push_refuses_directory, w_push_refuses_stale_base,
     w_push_refuses_unknown_base, w_push_verify_catches_misdirected_push,
     w_archive_moves_old_keeps_unanswered, w_size_guard_trips,
@@ -289,6 +339,12 @@ MUTATIONS = [
     ("reply.py", 'corr = cited.get("correlation_id")', 'corr = "CORR-0000"',
      w_reply_keeps_correlation),
     ("reply.py", "if path is None:", "if False and path is None:", w_reply_refuses_ghost),
+    ("ask.py", "name = file_name(now, a.type,", "name = file_name(now, \"REQUEST\",", w_ask_status),
+    ("ask.py", "        print(text)\n        print(text, file", "        print(text, file",
+     w_usage_error_on_stdout),
+    ("reply.py", "if already and not a.again:", "if False:", w_reply_refuses_duplicate),
+    ("reply.py", '"origin/main", "--", rel + "/"]', '"origin/nope", "--", rel + "/"]',
+     w_reply_duplicate_seen_on_origin),
     ("push.py", "if os.path.isdir(full):", "if False:", w_push_refuses_directory),
     ("push.py", "if t != r and (t is None or t[1] != mine[p]):", "if False:",
      w_push_refuses_stale_base),

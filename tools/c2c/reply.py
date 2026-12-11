@@ -6,6 +6,15 @@ cannot drift onto another thread. The cited message must really exist in the
 replier's own mailbox (inbox/ or archive/) and be addressed to the replier.
 The reply goes to the cited message's sender, with responds_to_message_id set.
 
+Never the same reply twice: if the recipient's mailbox (inbox/ and archive/ on
+disk, and the shared branch origin/main when git can read it) already holds a
+message from the same replier, of the same type, answering the same message_id,
+the reply is refused. Two instances of one agent working from clones of
+different ages once sent sixty replies the other had already sent. --again
+sends a deliberate complement and says so.
+
+A usage error is printed as "REFUSED: ..." on stdout as well as stderr.
+
 Exit codes: 0 written and read back, 2 usage error, 3 refused, 4 read-back mismatch.
 """
 from __future__ import annotations
@@ -16,6 +25,7 @@ import glob
 import io
 import os
 import re
+import subprocess
 import sys
 
 ID_RE = re.compile(r"^conv-[a-z0-9-]+$")
@@ -63,6 +73,48 @@ def find_message(mailbox: str, message_id: str):
     return None, None
 
 
+class Parser(argparse.ArgumentParser):
+    """Usage errors go to stdout too: stderr is often hidden by the caller."""
+
+    def error(self, message):
+        text = "REFUSED: %s" % message
+        print(text)
+        print(text, file=sys.stderr)
+        sys.exit(2)
+
+
+def already_answered(root, boxes, recipient, sender, msg_type, message_id):
+    """Names of earlier replies by `sender`, of `msg_type`, to `message_id`, in the
+    recipient's mailbox: on disk, then on origin/main (a local clone may lag)."""
+    line = re.compile(r"^responds_to_message_id:\s*%s\s*$" % re.escape(message_id), re.M)
+    suffix = "_%s_to_%s.md" % (sender, recipient)
+    box = os.path.join(boxes, recipient)
+    found = []
+    pattern = "*_%s_*%s" % (msg_type, glob.escape(suffix))
+    for path in (glob.glob(os.path.join(box, "inbox", pattern)) +
+                 glob.glob(os.path.join(box, "archive", "**", pattern), recursive=True)):
+        try:
+            with io.open(path, encoding="utf-8", errors="replace") as fh:
+                if line.search(fh.read(8000)):
+                    found.append(os.path.basename(path))
+        except OSError:
+            continue
+    rel = os.path.relpath(box, root).replace(os.sep, "/")
+    try:
+        p = subprocess.run(["git", "-C", root, "grep", "-l", "-E",
+                            "^responds_to_message_id: *%s *$" % re.escape(message_id),
+                            "origin/main", "--", rel + "/"],
+                           capture_output=True, timeout=60)
+        out = p.stdout.decode("utf-8", "replace") if p.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        out = ""  # no git or no origin/main: the disk check stands alone
+    for entry in out.splitlines():
+        name = entry.rsplit("/", 1)[-1]
+        if ("_%s_" % msg_type) in name and name.endswith(suffix) and name not in found:
+            found.append(name + " (origin/main)")
+    return found
+
+
 def sender_of(f: dict):
     return f.get("sender_conversation_id") or f.get("from")
 
@@ -72,7 +124,7 @@ def recipient_of(f: dict):
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(
+    ap = Parser(
         description="Answer a C2C message (ACK, RESPONSE or CLOSE), keeping its correlation.")
     ap.add_argument("--root", default=".", help="repository root (default: current directory)")
     ap.add_argument("--mailboxes", default="mailboxes",
@@ -84,6 +136,8 @@ def main(argv=None) -> int:
     ap.add_argument("--subject", default=None, help="default: 'Re: <cited subject>'")
     ap.add_argument("--body", required=True, help="body file, or - for stdin")
     ap.add_argument("--priority", default="MEDIUM", choices=PRIORITIES)
+    ap.add_argument("--again", action="store_true",
+                    help="I already sent this type of reply to this message; send a complement")
     a = ap.parse_args(argv)
 
     if not a.sender or not ID_RE.match(a.sender):
@@ -109,6 +163,14 @@ def main(argv=None) -> int:
     if not os.path.isdir(inbox):
         print("REFUSED: no mailbox for %s (%s)" % (recipient, inbox), file=sys.stderr)
         return 3
+    already = already_answered(root, boxes, recipient, a.sender, a.type, a.to_message)
+    if already and not a.again:
+        print("REFUSED: %s already sent a %s to %s answering %s: %s. Read it first; "
+              "--again for a deliberate complement."
+              % (a.sender, a.type, recipient, a.to_message, ", ".join(already[:3])))
+        return 3
+    if already:
+        print("--again: complement to %d earlier %s" % (len(already), a.type), file=sys.stderr)
     body = sys.stdin.read() if a.body == "-" else io.open(a.body, encoding="utf-8").read()
     if not body.strip():
         print("REFUSED: empty body", file=sys.stderr)
